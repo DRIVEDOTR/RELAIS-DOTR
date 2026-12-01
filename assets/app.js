@@ -163,7 +163,7 @@
   }
   function bindSearch(root, big) {
     var input = $("input", root), pop = $(".sx-pop", root), items = [], cur = -1;
-    function close() { pop.hidden = true; cur = -1; }
+    function close() { pop.hidden = true; cur = -1; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); }
     function render() {
       var q = input.value.trim();
       if (q.length < 2) return close();
@@ -171,12 +171,12 @@
       var all = search(q).length;
       pop.innerHTML = items.length ? items.map(function (d, i) {
         var t = TYPE[d.type] || TYPE.autre;
-        return '<a class="sx-it" data-i="' + i + '" href="#/d/' + enc(d.id) + '"><span class="ti">' + ic(t.icon) + '</span><span><b>' + hl(d.title, q) + "</b><span>" + esc(d.rubLabel) + (d.sousLabel ? " › " + esc(d.sousLabel) : "") + "</span></span></a>";
-      }).join("") + '<a class="sx-all" href="#/recherche/' + enc(q) + '"><span>Voir les ' + all + " résultat" + (all > 1 ? "s" : "") + "</span>" + ic("arrow") + "</a>"
+        return '<a class="sx-it" role="option" aria-selected="false" id="' + root.id + '-result-' + i + '" data-i="' + i + '" href="#/d/' + enc(d.id) + '"><span class="ti">' + ic(t.icon) + '</span><span><b>' + hl(d.title, q) + "</b><span>" + esc(d.rubLabel) + (d.sousLabel ? " › " + esc(d.sousLabel) : "") + "</span></span></a>";
+      }).join("") + '<a class="sx-all" role="option" href="#/recherche/' + enc(q) + '"><span>Voir les ' + all + " résultat" + (all > 1 ? "s" : "") + "</span>" + ic("arrow") + "</a>"
         : '<div class="sx-empty">Aucun document ne correspond à « ' + esc(q) + " ». Essayez un mot plus court (ex. « convention », « logo », « CRM »).</div>";
-      pop.hidden = false; cur = -1;
+      pop.hidden = false; cur = -1; input.setAttribute("aria-expanded", "true"); input.removeAttribute("aria-activedescendant");
     }
-    function mark(n) { var els = $$(".sx-it", pop); els.forEach(function (e, i) { e.classList.toggle("on", i === n); }); cur = n; if (els[n]) els[n].scrollIntoView({ block: "nearest" }); }
+    function mark(n) { var els = $$(".sx-it", pop); els.forEach(function (e, i) { e.classList.toggle("on", i === n); e.setAttribute("aria-selected",String(i===n)); }); cur = n; if (els[n]) input.setAttribute("aria-activedescendant", els[n].id); if (els[n]) els[n].scrollIntoView({ block: "nearest" }); }
     input.addEventListener("input", render);
     input.addEventListener("focus", render);
     input.addEventListener("keydown", function (e) {
@@ -191,7 +191,7 @@
     return { input: input, set: function (v) { input.value = v; } };
   }
   function searchBox(id, ph, kbd) {
-    return '<div class="sx" id="' + id + '"><label class="sx-box">' + ic("search") + '<span class="sr">Rechercher</span><input type="search" autocomplete="off" placeholder="' + esc(ph) + '">' + (kbd ? "<kbd>/</kbd>" : "") + '</label><div class="sx-pop" hidden></div></div>';
+    return '<div class="sx" id="' + id + '"><label class="sx-box">' + ic("search") + '<span class="sr">Rechercher</span><input type="search" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-results" placeholder="' + esc(ph) + '">' + (kbd ? "<kbd>/</kbd>" : "") + '</label><div class="sx-pop" id="' + id + '-results" role="listbox" aria-label="Suggestions de documents" hidden></div></div>';
   }
 
   /* ---------- structure fixe ---------- */
@@ -366,7 +366,7 @@
       $("#itree").innerHTML = out || '<div class="empty">Aucun document ne correspond à ce filtre.</div>';
     }
     function csv() {
-      var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }, base = location.href.split("#")[0], rows = [["Onglet", "Dossier", "Titre", "Type", "Format", "Taille", "Mis à jour", "Description", "Lien"]];
+      var q = function (v) { return '"' + String(v == null ? "" : v).replace(/^(\s*[=+@-])/, "'$1").replace(/"/g, '""') + '"'; }, base = location.href.split("#")[0], rows = [["Onglet", "Dossier", "Titre", "Type", "Format", "Taille", "Mis à jour", "Description", "Lien"]];
       structure().forEach(function (x) { x.keys.forEach(function (k) { x.gs[k].forEach(function (d) { rows.push([x.r.label, d.sousLabel, d.title + (d.vault ? " (sécurisé)" : ""), (TYPE[d.type] || TYPE.autre).label, d.ext ? d.ext.toUpperCase() : "", meta(d), d.date || "", d.desc || "", d.vault ? "" : (d.url || base + href(d.path))]); }); }); });
       var blob = new Blob(["﻿" + rows.map(function (r) { return r.map(q).join(";"); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
       var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "index-relais-dotr.csv"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
@@ -419,7 +419,9 @@
   function parcours(id) {
     var p = PARCOURS.filter(function (x) { return x.id === id; })[0]; if (!p) return notFound();
     var l = parcoursDocs(p);
-    mount('<header class="phead"><div class="wrap"><div class="crumbs"><a href="#/">Accueil</a>' + ic("chevron") + "<span>Parcours</span></div><h1><span class=\"hi bc-blue\">" + ic(p.icon) + "</span>" + esc(p.label) + "</h1><p>" + esc(p.desc || "") + " " + l.length + ' document' + (l.length > 1 ? "s" : "") + ' à suivre dans l\'ordre.</p></div></header><div class="wrap"><ol class="steps">' +
+    var pending = (p.steps || []).filter(function (step) { return step.pending; });
+    var pendingHtml = pending.length ? '<aside class="pending-doc" role="note"><strong>Parcours à compléter</strong><ul>' + pending.map(function (step) { return '<li>' + esc(step.pending) + '</li>'; }).join('') + '</ul></aside>' : '';
+    mount('<header class="phead"><div class="wrap"><div class="crumbs"><a href="#/">Accueil</a>' + ic("chevron") + "<span>Parcours</span></div><h1><span class=\"hi bc-blue\">" + ic(p.icon) + "</span>" + esc(p.label) + "</h1><p>" + esc(p.desc || "") + " " + l.length + ' document' + (l.length > 1 ? "s" : "") + ' à suivre dans l\'ordre.</p></div></header><div class="wrap">' + pendingHtml + '<ol class="steps">' +
       l.map(function (d, i) {
         var t = TYPE[d.type] || TYPE.autre;
         return '<li class="step"><span class="n">' + (i + 1) + '</span><a class="sc" href="#/d/' + enc(d.id) + '"><div class="st">' + media(d) + '</div><div style="min-width:0"><h4>' + esc(d.title) + "</h4><p>" + (d.when ? esc(d.when) : esc(d.desc)) + ' <span class="badge b-' + d.type + '">' + t.label + "</span> " + esc(meta(d)) + '</p></div><span class="go">' + ic("chevron") + "</span></a></li>";
@@ -505,7 +507,7 @@
       '<button class="btn" type="button" data-copy="' + esc(link) + '">' + ic("link") + " Copier le lien</button></div>" +
       relHtml + '<div id="vteam" data-id="' + esc(d.id) + '"></div>' + ((d.tags || []).length ? '<div class="tags">' + d.tags.map(function (g) { return "<span>" + esc(g) + "</span>"; }).join("") + "</div>" : "") +
       (sib.length > 1 ? "<h5>Dans le même dossier</h5><div class=\"sib\">" + sib.slice(0, 14).map(function (x) { return '<a href="#/d/' + enc(x.id) + '" class="' + (x.id === d.id ? "cur" : "") + '">' + ic((TYPE[x.type] || TYPE.autre).icon) + "<span>" + esc(x.title) + "</span></a>"; }).join("") + (sib.length > 14 ? '<a href="#/r/' + enc(d.rub) + '"><span>+ ' + (sib.length - 14) + " autres…</span></a>" : "") + "</div>" : "") + "</aside></div>";
-    viewer.hidden = false; viewerOpen = true; document.documentElement.style.overflow = "hidden";
+    viewer.hidden = false; viewerOpen = true; $("#app").inert = true; $("#top").inert = true; document.documentElement.style.overflow = "hidden";
     lastFocus = document.activeElement; var x = $(".v-x", viewer); if (x) x.focus();
     $$("[data-close]", viewer).forEach(function (e) { e.addEventListener("click", closeViaNav); });
     $$("[data-copy]", viewer).forEach(function (b) { b.addEventListener("click", function () { copy(b.dataset.copy); }); });
@@ -513,7 +515,7 @@
     if (window.HubTeam) window.HubTeam.decorate();
   }
   var suppress = false;
-  function closeViewer() { if (window.HubCoffre) window.HubCoffre.closeView(); if (!viewerOpen) return; viewer.hidden = true; viewer.innerHTML = ""; viewerOpen = false; document.documentElement.style.overflow = ""; if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} }
+  function closeViewer() { if (window.HubCoffre) window.HubCoffre.closeView(); if (!viewerOpen) return; viewer.hidden = true; viewer.innerHTML = ""; viewerOpen = false; $("#app").inert = false; $("#top").inert = false; document.documentElement.style.overflow = ""; if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {} }
   function back() { location.hash = lastRoute || "#/"; }
   function closeViaNav() { location.hash = lastRoute || "#/"; }
   function copy(txt) {
@@ -525,7 +527,9 @@
 
   /* ---------- routeur ---------- */
   function route() {
-    var h = decodeURIComponent((location.hash || "#/").replace(/^#/, "")) || "/";
+    var h;
+    try { h = decodeURIComponent((location.hash || "#/").replace(/^#/, "")) || "/"; }
+    catch (error) { closeViewer(); notFound(); return; }
     if (h.indexOf("/d/") === 0) {
       var d = byId[h.slice(3)];
       if (d) { if (!lastRoute) { lastRoute = "#/r/" + enc(d.rub); rubric(d.rub); } openViewer(d); return; }
@@ -548,6 +552,12 @@
   }
   window.addEventListener("hashchange", route);
   document.addEventListener("keydown", function (e) {
+    if (viewerOpen && e.key === "Tab") {
+      var controls = $$("button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), iframe, video[controls], [tabindex='0']", viewer).filter(function (x) { return x.getClientRects().length; });
+      var first = controls[0], last = controls[controls.length - 1];
+      if (first && e.shiftKey && (document.activeElement === first || !viewer.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+      else if (first && !e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
     if (e.key === "Escape" && viewerOpen) { closeViaNav(); return; }
     var tag = (e.target.tagName || "").toLowerCase(), typing = tag === "input" || tag === "textarea";
     if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
