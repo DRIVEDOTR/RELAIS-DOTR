@@ -568,3 +568,7 @@ section.s{padding:44px 0 8px}
 
 /* Accueil : le champ de recherche s'arrête avant la zone de droite (le visuel Terre/boussole et le calque de fêtes) */
 @media (min-width:861px){.hero .sx{max-width:calc(48vw - max(28px, (100vw - 1180px) / 2 + 28px))}}
+
+.skip-main{position:fixed;top:-100px;left:1rem;z-index:10000;padding:1rem;background:#fff;color:#123b73}.skip-main:focus{top:1rem}:focus-visible{outline:3px solid #1977d2;outline-offset:3px}
+
+.pending-doc{padding:1rem 1.25rem;margin:1.5rem 0;border:1px solid #d5ab45;border-radius:12px;background:#fff9e6;color:#4b3b0f;line-height:1.6}.pending-doc ul{margin:.5rem 0 0;padding-left:1.25rem}
