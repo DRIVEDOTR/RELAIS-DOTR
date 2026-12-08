@@ -59,7 +59,7 @@
   var TYPE = {
     pdf: { label: "PDF", icon: "file" }, word: { label: "Word", icon: "file" }, excel: { label: "Excel", icon: "sheet" },
     ppt: { label: "PowerPoint", icon: "presentation" }, video: { label: "Vidéo", icon: "play" }, image: { label: "Image", icon: "image" },
-    lien: { label: "Lien", icon: "link" }, autre: { label: "Fichier", icon: "file" }, audio: { label: "Audio", icon: "play" }, zip: { label: "Archive", icon: "folder" }, texte: { label: "Texte", icon: "file" }
+    lien: { label: "Lien", icon: "link" }, autre: { label: "Fichier", icon: "file" }, audio: { label: "Audio", icon: "play" }, zip: { label: "Archive", icon: "folder" }, texte: { label: "Texte", icon: "file" }, html: { label: "Page interactive", icon: "presentation" }
   };
 
   /* ---------- données ---------- */
@@ -75,7 +75,7 @@
     d.hay = norm([d.title, (d.tags || []).join(" "), d.desc, d.when, d.rubLabel, d.sousLabel, (d.path || "").split("/").pop()].join(" "));
     byId[d.id] = d;
   });
-  var VT = { pdf: "pdf", doc: "word", docx: "word", xls: "excel", xlsx: "excel", xlsm: "excel", csv: "excel", ppt: "ppt", pptx: "ppt", png: "image", jpg: "image", jpeg: "image", mp4: "video" };
+  var VT = { pdf: "pdf", doc: "word", docx: "word", xls: "excel", xlsx: "excel", xlsm: "excel", csv: "excel", ppt: "ppt", pptx: "ppt", png: "image", jpg: "image", jpeg: "image", mp4: "video", html: "html", htm: "html" };
   function vaultBtns() {
     var op = !!(window.HubCoffre && window.HubCoffre.isOpen());
     $$(".vault-btn").forEach(function (x) { x.classList.toggle("on", op); x.innerHTML = ic(op ? "unlock" : "lock") + "<span>" + (op ? "Déverrouillé" : "Verrouillé") + "</span>"; x.title = op ? "Documents sécurisés déverrouillés (cliquer pour verrouiller)" : "Déverrouiller les documents sécurisés"; x.setAttribute("aria-label", "Documents sécurisés : " + (op ? "déverrouillé" : "verrouillé")); });
@@ -481,6 +481,7 @@
     var u = fileUrl(d), pv;
     if (d.type === "pdf" && !coarse) pv = '<iframe title="' + esc(d.title) + '" src="' + esc(u) + '#view=FitH&navpanes=0"></iframe>';
     else if (d.type === "video") pv = '<video controls preload="metadata" playsinline ' + (d.thumb ? 'poster="' + esc(d.thumb) + '" ' : "") + 'src="' + esc(u) + '"></video>';
+    else if (d.type === "html") pv = '<iframe class="v-html" title="' + esc(d.title) + '" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox" allow="fullscreen; autoplay" allowfullscreen src="' + esc(u) + '"></iframe><button class="v-fs" type="button" aria-label="Plein écran" title="Plein écran">' + ic("external") + " Plein écran</button>";
     else if (d.type === "image") pv = '<img src="' + esc(u) + '" alt="' + esc(d.title) + '">';
     else if (window.HubPreview && HubPreview.can(d.ext)) pv = '<div class="v-prev" id="vprev"></div>';
     else pv = '<div class="v-na"><div class="big ' + (d.thumb ? "" : "tile t-" + d.type) + '">' + (d.thumb ? '<img src="' + esc(d.thumb) + '" alt="">' : ic(t.icon)) + "</div><b>" + (d.type === "lien" ? "Ce document est un lien externe" : (d.type === "pdf" ? "Aperçu intégré non disponible sur mobile" : "Aperçu non disponible pour ce format")) + "</b><p>" + (d.type === "lien" ? "Il s'ouvrira dans un nouvel onglet." : "Téléchargez-le pour l'ouvrir dans " + (d.type === "word" ? "Word" : d.type === "excel" ? "Excel" : d.type === "ppt" ? "PowerPoint" : "son application") + ".") + "</p></div>";
@@ -500,7 +501,7 @@
       '<div class="facts"><span class="badge b-' + d.type + '">' + t.label + "</span>" + (meta(d) ? "<span>" + esc(meta(d)) + "</span>" : "") + (d.date ? "<span>Mis à jour le " + esc(fmtDate(d.date)) + "</span>" : "") + "</div>" +
       (d.desc ? '<p class="desc">' + esc(d.desc) + "</p>" : "") + (d.when ? '<div class="when"><b>Quand l\'utiliser</b>' + esc(d.when) + "</div>" : "") +
       '<div class="btns">' + (d.type === "lien" ? '<a class="btn pri" href="' + esc(u) + '" target="_blank" rel="noopener">' + ic("external") + " Ouvrir le lien</a>" :
-        '<a class="btn pri" href="' + esc(u) + '" download>' + ic("download") + " Télécharger</a><a class=\"btn\" href=\"" + esc(u) + '" target="_blank" rel="noopener">' + ic("external") + " Ouvrir dans un onglet</a>") +
+        '<a class="btn pri" href="' + esc(u) + '" download>' + ic("download") + " Télécharger</a><a class=\"btn\" href=\"" + esc(d.type === "html" ? "voir.html?f=" + encodeURIComponent(d.path) : u) + '" target="_blank" rel="noopener">' + ic("external") + " Ouvrir dans un onglet</a>") +
       (d.edit ? '<a class="btn" href="' + esc(d.edit) + '" target="_blank" rel="noopener">' + ic("edit") + " Version modifiable en ligne</a>" : "") +
       '<button class="btn" type="button" data-copy="' + esc(link) + '">' + ic("link") + " Copier le lien</button></div>" +
       relHtml + '<div id="vteam" data-id="' + esc(d.id) + '"></div>' + ((d.tags || []).length ? '<div class="tags">' + d.tags.map(function (g) { return "<span>" + esc(g) + "</span>"; }).join("") + "</div>" : "") +
@@ -508,6 +509,7 @@
     viewer.hidden = false; viewerOpen = true; document.documentElement.style.overflow = "hidden";
     lastFocus = document.activeElement; var x = $(".v-x", viewer); if (x) x.focus();
     $$("[data-close]", viewer).forEach(function (e) { e.addEventListener("click", closeViaNav); });
+    var fsb = $(".v-fs", viewer); if (fsb) fsb.addEventListener("click", function () { var f = $(".v-html", viewer); if (f && f.requestFullscreen) f.requestFullscreen().catch(function () {}); else if (f && f.webkitRequestFullscreen) f.webkitRequestFullscreen(); });
     $$("[data-copy]", viewer).forEach(function (b) { b.addEventListener("click", function () { copy(b.dataset.copy); }); });
     if ($("#vprev")) HubPreview.render($("#vprev"), { url: u }, d.ext);
     if (window.HubTeam) window.HubTeam.decorate();

@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var API = "https://api.github.com", CFG = null, TOKEN = null, ROLE = null, ready = false;
-  var EXT = { pdf: "pdf", doc: "word", docx: "word", xls: "excel", xlsx: "excel", xlsm: "excel", csv: "excel", ppt: "ppt", pptx: "ppt", png: "image", jpg: "image", jpeg: "image", mp4: "video" };
+  var EXT = { pdf: "pdf", doc: "word", docx: "word", xls: "excel", xlsx: "excel", xlsm: "excel", csv: "excel", ppt: "ppt", pptx: "ppt", png: "image", jpg: "image", jpeg: "image", mp4: "video", html: "html", htm: "html" };
   var MAX = 25 * 1024 * 1024;
   var A = function () { return window.HubApp; };
   var enc = new TextEncoder(), dec = new TextDecoder();
@@ -150,7 +150,7 @@
     var cof = window.HubCoffre, cofOpen = !!(cof && cof.isOpen()), cofSaved = !!(cof && cof.hasKeyOrSaved());
     var opts = Object.keys(sous).map(function (k) { return '<option value="' + esc(k) + '"' + (k === sousPreset ? " selected" : "") + ">" + esc(sous[k]) + "</option>"; }).join("");
     var m = openModal("<h2>Ajouter un document</h2><p class=\"sub\" id=\"msub\">" + (secureOnly ? "Coffre sécurisé : le fichier sera chiffré avant l'envoi. Il ne sera lisible qu'avec le code du coffre." : "Onglet « " + esc(r.label) + " ». Le document sera visible par tout le monde d'ici 1 à 3 minutes.") + "</p>" +
-      '<div class="drop" id="mdrop" tabindex="0">' + app.ic("upload") + '<b>Glissez le fichier ici ou cliquez pour le choisir</b>PDF, Word, Excel, PowerPoint, image ou vidéo MP4 · 25 Mo maximum</div><input type="file" id="mfile" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.ppt,.pptx,.png,.jpg,.jpeg,.mp4"><div id="mfn"></div>' +
+      '<div class="drop" id="mdrop" tabindex="0">' + app.ic("upload") + '<b>Glissez le fichier ici ou cliquez pour le choisir</b>PDF, Word, Excel, PowerPoint, image, vidéo MP4 ou page HTML · 25 Mo maximum</div><input type="file" id="mfile" hidden accept=".pdf,.doc,.docx,.xls,.xlsx,.xlsm,.csv,.ppt,.pptx,.png,.jpg,.jpeg,.mp4,.html,.htm"><div id="mfn"></div>' +
       '<label class="secsw" for="msec"><input type="checkbox" id="msec"' + (secureOnly ? " checked disabled" : "") + '><span><b>' + app.ic("lock") + 'Sécuriser (chiffrer) ce document</b><small>Coché : le document reste dans ce dossier mais chiffré, visible seulement après saisie du code (cadenas). Décoché : visible par tous.</small></span></label>' +
       '<div id="msecbox" hidden>'+
       '<div id="mcodebox"' + (cofOpen || cofSaved ? " hidden" : "") + '><label class="f" for="mcc">Code du coffre</label><input type="password" id="mcc" autocomplete="off" spellcheck="false" placeholder="Code du coffre"></div></div>' +
@@ -167,7 +167,7 @@
     function pick(f) {
       var err = m.querySelector("#merr"); err.innerHTML = ""; replaceOk = false; syncSec();
       if (!f) return;
-      if (!EXT[extOf(f.name)]) { err.innerHTML = '<div class="err">Ce type de fichier n\'est pas accepté (formats : PDF, Word, Excel, PowerPoint, images, MP4).</div>'; return; }
+      if (!EXT[extOf(f.name)]) { err.innerHTML = '<div class="err">Ce type de fichier n\'est pas accepté (formats : PDF, Word, Excel, PowerPoint, images, MP4, pages HTML).</div>'; return; }
       if (f.size > MAX) { err.innerHTML = '<div class="err">Fichier trop volumineux (' + app.fmtSize(f.size) + '). Maximum : 25 Mo. Pour une vidéo longue, déposez-la sur YouTube (non répertoriée) et demandez l\'ajout du lien.</div>'; return; }
       file = f; m.querySelector("#mfn").innerHTML = '<div class="fname">' + app.ic("check") + esc(f.name) + " · " + app.fmtSize(f.size) + "</div>";
       if (!titleTouched) ti.value = prettyTitle(f.name);

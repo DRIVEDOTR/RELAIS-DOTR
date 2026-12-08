@@ -23,6 +23,7 @@ TYPES = {
     "ppt": "ppt", "pptx": "ppt", "key": "ppt",
     "mp4": "video", "mov": "video", "m4v": "video", "webm": "video",
     "png": "image", "jpg": "image", "jpeg": "image", "gif": "image", "webp": "image", "svg": "image",
+    "html": "html", "htm": "html",
     "mp3": "audio", "zip": "zip", "txt": "texte", "md": "texte",
 }
 COLORS = ["blue", "cyan", "night", "yellow"]

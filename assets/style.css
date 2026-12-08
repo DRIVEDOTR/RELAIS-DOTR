@@ -149,6 +149,7 @@ section.s{padding:44px 0 8px}
 .t-word{background:linear-gradient(145deg,#4C7DE8,#2B579A)}
 .t-excel{background:linear-gradient(145deg,#37B26C,#1E7145)}
 .t-ppt{background:linear-gradient(145deg,#F28A5B,#D24726)}
+.t-html{background:linear-gradient(145deg,#33D5FB,#2B47F6)}
 .t-autre,.t-lien{background:linear-gradient(145deg,#5B73FF,#2B47F6)}
 .play{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(180deg,transparent 40%,rgba(10,42,73,.55))}
 .play .ic{width:46px;height:46px;color:#fff;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4));stroke-width:1.5}
@@ -161,7 +162,7 @@ section.s{padding:44px 0 8px}
 .cbody h4{font-size:14.5px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .cmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12px;color:var(--muted);margin-top:auto}
 .badge{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:2px 8px;border-radius:7px;text-transform:uppercase;background:#E8EDFB;color:var(--blue)}
-.b-word{background:#E3ECFB;color:#2B579A}.b-excel{background:#DFF3E8;color:#1E7145}.b-ppt{background:#FBE6DD;color:#B93C1B}.b-video{background:#DDF6FD;color:#0A7FA3}.b-pdf{background:#FDE5E8;color:#C0263E}.b-image{background:#FFF2C6;color:#8A6A00}
+.b-word{background:#E3ECFB;color:#2B579A}.b-excel{background:#DFF3E8;color:#1E7145}.b-ppt{background:#FBE6DD;color:#B93C1B}.b-video{background:#DDF6FD;color:#0A7FA3}.b-pdf{background:#FDE5E8;color:#C0263E}.b-image{background:#FFF2C6;color:#8A6A00}.b-html{background:#DCE3FE;color:#2B47F6}
 .crumb{font-size:11.5px;color:var(--muted)}
 
 /* page rubrique */
@@ -224,6 +225,9 @@ section.s{padding:44px 0 8px}
 .v-main{background:#1A2A44;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
 .v-main iframe,.v-main video{width:100%;height:100%;border:0;background:#fff}
 .v-main video{background:#000;object-fit:contain}
+.v-main .v-html{background:#0A2A49}
+.v-fs{position:absolute;right:14px;bottom:14px;display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 inherit;font-family:inherit;color:var(--night);background:var(--yellow);border:0;border-radius:999px;padding:9px 14px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+.v-fs .ic{width:15px;height:15px}
 .v-main>img{max-width:100%;max-height:100%;object-fit:contain;background:repeating-conic-gradient(#e9eef8 0 25%,#fff 0 50%) 50%/22px 22px}
 .v-na{color:#fff;text-align:center;padding:30px;max-width:420px}
 .v-na .big{width:150px;height:150px;border-radius:32px;margin:0 auto 22px;display:grid;place-items:center;box-shadow:0 20px 40px -14px rgba(0,0,0,.5);overflow:hidden;position:relative}
@@ -469,7 +473,7 @@ section.s{padding:44px 0 8px}
 #modal .secsw b{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink)}#modal .secsw b .ic{width:16px;height:16px;color:#1B2A63}
 #modal .secsw small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}
 .crow .tile.sm{position:relative;inset:auto;display:grid;place-items:center;gap:0}.crow .tile.sm b{display:none}
-.crow .tile.sm{background:linear-gradient(150deg,#5B73FF,#2B47F6)}.crow .tile.sm.t-pdf{background:linear-gradient(150deg,#F27B7B,#D43B3B)}.crow .tile.sm.t-excel{background:linear-gradient(150deg,#4FBF86,#1E8A55)}.crow .tile.sm.t-word{background:linear-gradient(150deg,#5B8CFF,#2B55D6)}.crow .tile.sm.t-ppt{background:linear-gradient(150deg,#FFA45B,#E0661E)}.crow .tile.sm.t-image{background:linear-gradient(150deg,#FFD96B,#F0A81A)}
+.crow .tile.sm{background:linear-gradient(150deg,#5B73FF,#2B47F6)}.crow .tile.sm.t-pdf{background:linear-gradient(150deg,#F27B7B,#D43B3B)}.crow .tile.sm.t-excel{background:linear-gradient(150deg,#4FBF86,#1E8A55)}.crow .tile.sm.t-word{background:linear-gradient(150deg,#5B8CFF,#2B55D6)}.crow .tile.sm.t-ppt{background:linear-gradient(150deg,#FFA45B,#E0661E)}.crow .tile.sm.t-image{background:linear-gradient(150deg,#FFD96B,#F0A81A)}.crow .tile.sm.t-html{background:linear-gradient(150deg,#33D5FB,#2B47F6)}
 
 /* ---- fond persistant : Terre + boussole + bulles, sur toutes les pages ---- */
 #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;transition:opacity .35s linear;will-change:opacity}

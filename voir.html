@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Le Relais DOTR</title>
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<style>
+  html,body{margin:0;height:100%;background:#0A2A49;font-family:Poppins,system-ui,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0A2A49}
+  .bar{position:fixed;left:14px;top:14px;z-index:2;display:flex;gap:8px}
+  .bar a,.bar button{display:inline-flex;align-items:center;gap:6px;font:600 12.5px/1 inherit;font-family:inherit;text-decoration:none;border:0;border-radius:999px;padding:9px 14px;cursor:pointer;box-shadow:0 8px 20px -8px rgba(0,0,0,.5)}
+  .bar a{background:#fff;color:#2B47F6}
+  .bar button{background:#FFD43D;color:#112A45}
+  .bar{opacity:.35;transition:opacity .2s}.bar:hover,.bar:focus-within{opacity:1}
+  .err{color:#fff;text-align:center;padding:120px 20px}
+</style>
+</head>
+<body>
+<script>
+(function () {
+  // Lecteur des pages HTML du Relais : la page est affichée dans un cadre isolé (sandbox),
+  // sans accès aux codes d'accès ni aux données du site.
+  var f = new URLSearchParams(location.search).get("f") || "";
+  var ok = /^documents\/[^?#\\]+\.html?$/i.test(f) && f.split("/").indexOf("..") < 0;
+  if (!ok) { document.body.innerHTML = '<p class="err">Document introuvable. <a style="color:#FFD43D" href="./">Retour au Relais DOTR</a></p>'; return; }
+  var src = f.split("/").map(encodeURIComponent).join("/");
+  var name = decodeURIComponent(f.split("/").pop()).replace(/\.html?$/i, "").replace(/[-_]+/g, " ");
+  document.title = name + " · Le Relais DOTR";
+  var fr = document.createElement("iframe");
+  fr.setAttribute("sandbox", "allow-scripts allow-popups allow-popups-to-escape-sandbox");
+  fr.setAttribute("allow", "fullscreen; autoplay");
+  fr.setAttribute("allowfullscreen", "");
+  fr.title = name; fr.src = src;
+  document.body.appendChild(fr);
+  var bar = document.createElement("div"); bar.className = "bar";
+  bar.innerHTML = '<a href="./">← Le Relais DOTR</a><button type="button">Plein écran</button>';
+  bar.querySelector("button").onclick = function () { (fr.requestFullscreen ? fr.requestFullscreen() : fr.webkitRequestFullscreen && fr.webkitRequestFullscreen()); };
+  document.body.appendChild(bar);
+  fr.addEventListener("load", function () { try { fr.focus(); } catch (e) {} });
+})();
+</script>
+</body>
+</html>
