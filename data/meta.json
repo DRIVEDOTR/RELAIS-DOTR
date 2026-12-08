@@ -2595,5 +2595,12 @@
   ],
   "title": "Créer son adresse MSSanté (Mailiz)",
   "when": "À l'arrivée d'un professionnel avec un RPPS, avant le premier envoi d'ordonnance ou de document de santé."
+ },
+ "documents/09-tutoriels/presentation-dotr/la-distance-rapproche-docs-on-the-road-vms.html": {
+  "title": "Présentation DOTR M.A. SCHMITT / Dr VILLEMINOT",
+  "desc": "PPT animé de présentation DOTR. Peut être modifié en vue d'une présentation par d'autres personnes"
+ },
+ "__dossiers__": {
+  "09-tutoriels/presentation-dotr": "Présentation DOTR"
  }
 }
