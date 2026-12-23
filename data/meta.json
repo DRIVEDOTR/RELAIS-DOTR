@@ -1316,21 +1316,6 @@
   "title": "Fiche de présentation — Zohra Dechiri",
   "when": "Pour présenter un médecin à un établissement ou préparer son arrivée."
  },
- "documents/03-presenter-dotr/livrets-de-presentation/livret-de-presentation-eva.pdf": {
-  "date": "2026-09-09",
-  "desc": "Livret de présentation de DOTR, personnalisé avec les coordonnées du commercial.",
-  "order": 0,
-  "profils": [
-   "commercial"
-  ],
-  "tags": [
-   "livret",
-   "présentation",
-   "personnalisé"
-  ],
-  "title": "Livret de présentation — Eva",
-  "when": "À envoyer ou à remettre à un établissement après le premier contact."
- },
  "documents/03-presenter-dotr/livrets-de-presentation/livret-de-presentation-hebeton.pdf": {
   "date": "2026-09-09",
   "desc": "Livret de présentation de DOTR, personnalisé avec les coordonnées du commercial.",
